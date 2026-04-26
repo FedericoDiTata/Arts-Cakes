@@ -1,36 +1,184 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Arts & Cakes — Sitio Web
 
-## Getting Started
+Sitio web institucional para pastelería artesanal. Construido como demo/plantilla por [BrodhIA](https://github.com/FedericoDiTata).
 
-First, run the development server:
+---
+
+## Stack técnico
+
+| Tecnología | Versión | Uso |
+|---|---|---|
+| Next.js | 16.2.4 | Framework (App Router) |
+| React | 19.2.4 | UI |
+| TypeScript | 5.x | Tipado estático |
+| Tailwind CSS | 4.x | Estilos (design tokens en `globals.css`) |
+| Framer Motion | 12.x | Animaciones (scroll, entrada, hover) |
+| Zustand | 5.x | Estado global (formulario de encargo) |
+| canvas-confetti | 1.9.x | Efecto de celebración al completar encargo |
+
+---
+
+## Correr en desarrollo
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3000](http://localhost:3000) en el navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build   # build de producción
+npm run start   # servidor de producción local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Estructura del proyecto
 
-To learn more about Next.js, take a look at the following resources:
+```
+arts-and-cakes/
+├── app/                        # Rutas (Next.js App Router)
+│   ├── page.tsx                # Home
+│   ├── layout.tsx              # Layout raíz (Navbar + Footer)
+│   ├── globals.css             # Design tokens + keyframes globales
+│   ├── galeria/page.tsx        # Galería con marquee infinito
+│   ├── tortas/                 # Catálogo de productos
+│   │   ├── page.tsx            # Vista general
+│   │   └── [categoria]/page.tsx # Vista por categoría
+│   ├── encargo/                # Formulario de encargo multi-step
+│   │   ├── page.tsx
+│   │   └── components/         # Step1Calendar, Step2Form, Step3Summary...
+│   ├── mesa-dulce/page.tsx     # Página Mesa Dulce
+│   ├── nosotras/page.tsx       # Página Sobre mí
+│   ├── preguntas/page.tsx      # Preguntas frecuentes
+│   └── admin/page.tsx          # Panel admin (gestión de fechas)
+│
+├── components/
+│   ├── home/                   # Secciones de la home
+│   │   ├── Hero.tsx            # Slideshow Ken Burns automático
+│   │   ├── FeaturedProducts.tsx # Grilla de productos destacados
+│   │   ├── HowItWorks.tsx      # Sección "El Proceso" (3 cards)
+│   │   ├── Testimonials.tsx    # Portfolio de trabajos realizados
+│   │   └── HomeCTA.tsx         # Call-to-action final
+│   ├── layout/
+│   │   ├── Navbar.tsx          # Navbar (transparente en hero, sólido en resto)
+│   │   └── Footer.tsx
+│   └── calendar/               # Componentes del calendario de encargos
+│
+└── lib/
+    ├── mockData.ts             # ⭐ DATOS DEL SITIO — editar aquí
+    ├── store.ts                # Zustand store (estado del formulario)
+    ├── calendarUtils.ts        # Utilidades de fechas
+    └── whatsappUtils.ts        # Generador de mensaje WhatsApp
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Cómo modificar el contenido
 
-## Deploy on Vercel
+### Productos / Tortas
+**Archivo:** `lib/mockData.ts` → array `CAKE_PRODUCTS`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```ts
+{
+  id: "1",
+  name: "Torta Ganache",
+  category: "tortas-personalizadas",
+  price: 15000,
+  description: "...",
+  imageUrl: "https://...",
+  hoverImageUrl: "https://...",   // imagen que aparece en hover
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Testimonios
+**Archivo:** `lib/mockData.ts` → array `TESTIMONIALS`
+
+```ts
+{
+  id: "1",
+  name: "María García",
+  neighborhood: "Palermo",
+  text: "Cita del testimonio...",
+  occasion: "Cumpleaños de 15",
+  productType: "Torta Ganache",
+  imageUrl: "https://...",
+}
+```
+
+### Fechas bloqueadas en el calendario
+**Archivo:** `lib/mockData.ts` → array `BLOCKED_DATES`
+
+```ts
+export const BLOCKED_DATES = ["2025-12-25", "2025-12-31", ...];
+```
+
+También se pueden gestionar desde el **panel admin** en `/admin`.
+
+### Fotos del slideshow (Hero)
+**Archivo:** `components/home/Hero.tsx` → array `SLIDES`
+
+```ts
+const SLIDES = [
+  { src: "https://...", alt: "Descripción" },
+  ...
+];
+```
+
+### Fotos de la Galería
+**Archivo:** `app/galeria/page.tsx` → arrays `ROW_1` y `ROW_2`
+
+```ts
+const ROW_1 = [
+  { id: 1, src: "https://...", alt: "Descripción" },
+  ...
+];
+```
+
+### Link de Instagram
+**Archivo:** `app/galeria/page.tsx` → último bloque `<a href="...">`
+
+### Info de la pastelera ("Sobre mí")
+**Archivo:** `app/nosotras/page.tsx`
+
+---
+
+## Design tokens
+
+Todos los colores y tipografías están definidos en `app/globals.css` bajo `@theme inline {}`:
+
+```css
+@theme inline {
+  --color-linen: #FAFAF8;          /* fondo principal */
+  --color-linen-deep: #F1EBE2;     /* fondo secciones alternadas */
+  --color-ink: #1C1C1C;            /* texto principal */
+  --color-ink-muted: #6B6B6B;      /* texto secundario */
+  --color-terracotta: #D4673A;     /* color acento */
+  --color-terracotta-d: #B0522C;   /* acento oscuro (hover) */
+  --color-sage: #7A9A82;           /* acento secundario */
+  --color-surface: #FFFFFF;        /* fondo de cards */
+
+  --font-display: Fraunces;        /* títulos grandes */
+  --font-body: Outfit;             /* texto corrido */
+  --font-accent: Cormorant;        /* citas, detalles */
+}
+```
+
+Para cambiar la paleta de colores del sitio completo, solo modificar estos valores.
+
+---
+
+## Secciones del sitio
+
+| Ruta | Descripción |
+|---|---|
+| `/` | Home: Hero + Destacados + Proceso + Testimonios + CTA |
+| `/tortas` | Catálogo completo de productos |
+| `/tortas/[categoria]` | Filtrado por categoría |
+| `/galeria` | Galería con marquee infinito (3 filas) |
+| `/encargo` | Formulario multi-step: fecha → datos → confirmación |
+| `/mesa-dulce` | Info sobre servicios de mesa dulce |
+| `/nosotras` | Página "Sobre mí" de la pastelera |
+| `/preguntas` | Preguntas frecuentes |
+| `/admin` | Panel de administración (gestión de fechas) |
